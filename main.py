@@ -6,6 +6,7 @@ from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.button import Button
 from kivy.uix.label import Label
 from kivy.uix.textinput import TextInput
+from kivy.utils import escape_markup
 
 Window.size = (400, 700)
 
@@ -77,7 +78,7 @@ class PhishingApp(App):
                 
                 history_text = "=== PAST LOG RUNS ===\n"
                 for entry in logs[:5]: # Show latest 5 scans
-                    history_text += f"[{entry['prediction']}] {entry['text'][:30]}... ({entry['confidence']})\n"
+                    history_text += f"[{entry['prediction']}] {escape_markup(entry['text'][:30])}... ({entry['confidence']})\n"
                 self.result_label.text = history_text
         except Exception:
             self.result_label.text = "History Error: Cannot connect to server database."

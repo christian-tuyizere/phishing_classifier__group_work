@@ -32,17 +32,17 @@ def predict():
     data = request.get_json()
     if not data or "text" not in data:
         return jsonify({"error": "Missing email text content"}), 400
-    
+
     email_text = data["text"]
-    
+
     # Run inference math using our verified model
     pred = model.predict([email_text])[0]
     prob = model.predict_proba([email_text])[0]
-    
+
     # Translate numeric 1 or 0 into clean human terms
     result_text = "Phishing" if pred == 1 else "Legitimate"
     confidence_score = round(max(prob) * 100, 1)
-    
+
     # Save results to the database for historical lookups
     with sqlite3.connect(DB_FILE) as conn:
         cursor = conn.cursor()
@@ -51,7 +51,7 @@ def predict():
             (email_text, result_text, confidence_score)
         )
         conn.commit()
-        
+
     return jsonify({
         "status": "success",
         "prediction": result_text,
@@ -65,7 +65,7 @@ def get_history():
         cursor = conn.cursor()
         cursor.execute("SELECT id, email_text, prediction, confidence FROM history ORDER BY id DESC")
         rows = cursor.fetchall()
-        
+
     history_list = []
     for row in rows:
         history_list.append({
